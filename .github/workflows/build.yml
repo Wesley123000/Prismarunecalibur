@@ -1,0 +1,30 @@
+name: Build Prismarune
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak zip kalau ada
+        run: |
+          if [ -f Prismarune.zip ]; then rm -rf Prismarune; unzip -q Prismarune.zip; fi
+          if [ -f Prismarune/gradlew ]; then echo "DIR=Prismarune" >> "$GITHUB_ENV"; else echo "DIR=." >> "$GITHUB_ENV"; fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            17
+      - name: Compile
+        run: |
+          cd "$DIR"
+          chmod +x gradlew
+          ./gradlew build --no-daemon --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Prismarune-jar
+          path: |
+            **/build/libs/*.jar
+            !**/build/libs/*-dev*.jar
+            !**/build/libs/*-sources.jar
+          if-no-files-found: error
